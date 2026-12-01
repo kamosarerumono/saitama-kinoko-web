@@ -1,3 +1,9 @@
+# 2026-12-01　公式サイトの年次報告12件とCSSを収録
+
+研究会の承認を得て、[現行の公式サイト](https://ippon.sakura.ne.jp/)から P01 と P03–P14 を取得し、下表の配置先に収録した。13ファイル、合計684,774バイト。HTTPSで取得した各ファイルのサイズ・SHA-256と、Gitに格納したバイト列を[既存の照合表](legacy-distribution-inclusion-20261024.json)で確認した。HTML12件のUTF-8とLF改行を含め、元のバイト列を保存している。
+
+既存の限定検査では、2019年度一覧・2020年度一覧・川越見本の直接参照の不足が順に12→0、5→0、1→0となった。新たに収録した報告本文12件からもリンクを調べると、Git内に不足する参照先は18パスで、画像の参照が17回、リンクが11回ある。今回の承認は上記13件の公開Git収録まで。写真やリンク先の追加、原稿の事実訂正、サイトへの配備は別途判断する。
+
 # 2026-10-25追補: 既存Gitのナビ2件を復元、sourceと依存範囲を分離
 
 P02 `public/index.htm` とP34 `public/reikai/houkoku_reikai.htm` は、それぞれ既存公開Gitの`docs/plans/minoyama2026/index.htm`・`docs/plans/reikai2026/houkoku_reikai.htm`と原bytes/サイズ/SHAが一致した。私有snapshotから追加せず、その既存sourceを必要pathへ復元し、元sourceは残した。[復元・検証・残件](legacy-source-restoration-20261025.json)を保存する。

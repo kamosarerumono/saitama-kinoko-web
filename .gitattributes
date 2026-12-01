@@ -7,3 +7,18 @@
 /docs/plans/kawagoe2026/260628_kawagoe.html text eol=lf
 /public/index.htm text eol=lf
 /public/reikai/houkoku_reikai.htm text eol=lf
+
+# Preserve the recorded bytes of the approved historical reports and stylesheet.
+"/public/hpbsite.css" -text
+"/public/reikai/2019/190519  soukai.html" -text
+"/public/reikai/2019/190623 kawagoe kansatukai.html" -text
+"/public/reikai/2019/190721 ogawagenkipuraza.html" -text
+"/public/reikai/2019/190825  minoyama kansatukai.html" -text
+"/public/reikai/2019/190917  gunmanomori kansatukai.html" -text
+"/public/reikai/2019/191006  minoyama kansatukai.html" -text
+"/public/reikai/2019/191215  kinokohapyoubenkyoukai.html" -text
+"/public/reikai/2019/200315  syokukin benkyoukai.html" -text
+"/public/reikai/2020/200802 ogawagenkipuraza.html" -text
+"/public/reikai/2020/200913  minoyama kansatukai.html" -text
+"/public/reikai/2020/201011  gunnmanomori kansatukai.html" -text
+"/public/reikai/2020/201103  akigasekouen kansatukai.html" -text

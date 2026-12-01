@@ -1,0 +1,16 @@
+BODY {color: #000000; background-color: #DFDACA;
+line-height: 150%; letter-spacing: 0.1em;}
+TD {line-height: 150%; letter-spacing: 0.1em;}
+DIV {margin: 0.5em 10%;}
+P {padding: 0.5em 12%;}
+a:link {
+color: #0000CC;
+text-decoration: none;
+}
+a:visited {
+color: #660066;
+text-decoration: none;
+}
+a:hover {
+color: #9900FF;
+}

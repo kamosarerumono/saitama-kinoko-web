@@ -26,7 +26,7 @@ Astroのコード・依存/lockfile・設定は保持する。復元参照はmas
 
 | | 新サイト（メイン） | 旧サイト（さくら） |
 |---|---|---|
-| URL | https://saitama-kinoko.pages.dev | https://www.ippon.sakura.ne.jp/ |
+| URL | https://saitama-kinoko.pages.dev | https://ippon.sakura.ne.jp/ |
 | 仕組み | Astro + Cloudflare Pages | 手書きHTML |
 | 更新方法 | **Markdownを足して `git push`**（自動公開） | SFTPで手動アップロード |
 | 文字コード | UTF-8 | **Shift_JIS 固定** |
