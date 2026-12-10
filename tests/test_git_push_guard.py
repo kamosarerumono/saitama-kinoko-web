@@ -23,7 +23,7 @@ class GitPushGuardTests(unittest.TestCase):
         self.run_git("config", "user.name", "Push Guard Test", cwd=self.repo)
         self.run_git("config", "user.email", "push-guard@example.invalid", cwd=self.repo)
         self.repo_hook.parent.mkdir()
-        shutil.copyfile(HOOK, self.repo_hook)
+        shutil.copy(HOOK, self.repo_hook)
         self.run_git("config", "core.hooksPath", ".githooks", cwd=self.repo)
         self.run_git("remote", "add", "origin", str(self.remote), cwd=self.repo)
         self.run_git("config", "codex.pushGuard.expectedRemote", str(self.remote), cwd=self.repo)
