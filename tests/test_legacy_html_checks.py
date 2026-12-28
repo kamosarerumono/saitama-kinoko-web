@@ -19,6 +19,44 @@ class DiagnosticTests(unittest.TestCase):
     def analyze(self, body='', style=''):
         return check.analyze(document(body, style), 'reikai/fixture.html', set())
 
+    def test_encoded_separator_does_not_resolve_as_a_different_path(self):
+        probes = []
+        result = check.analyze(document('<a href="photos%2F1.jpg">photo</a>'),
+                               'reikai/index.html', lambda p: probes.append(p) or True)
+        self.assertEqual(probes, [])
+        self.assertEqual(result['local_references'], 0)
+        self.assertEqual(len(result['unverified_references']), 1)
+
+    def test_directory_urls_are_not_verified_as_regular_files(self):
+        for url in ('file.html/', 'file.html/.', 'file.html/x/..', 'file.html/%2e?x=1'):
+            with self.subTest(url=url):
+                result = check.analyze(document(f'<a href="{url}">dir</a>'),
+                                       'reikai/index.html', {'public/reikai/file.html'})
+                self.assertEqual(result['local_references'], 0)
+                self.assertEqual(len(result['unverified_references']), 1)
+
+    def test_bad_escapes_are_blocking_and_never_probed(self):
+        for url in ('photo%.jpg', 'bad%0g', 'bad%00.jpg', 'bad%FF.jpg'):
+            with self.subTest(url=url):
+                result = check.analyze(document(f'<a href="{url}">bad</a>'),
+                                       'reikai/index.html', lambda p: self.fail(p))
+                self.assertEqual(result['issues'][0]['kind'], 'unverified_url_encoding')
+                self.assertEqual(len(result['unverified_references']), 1)
+
+    def test_encoded_filename_and_query_keep_exact_file_check(self):
+        result = check.analyze(document('<a href="../%E5%B1%B1%20a.jpg?to=%2F#p">ok</a>'),
+                               'reikai/index.html', {'public/山 a.jpg'})
+        self.assertEqual(result['local_references'], 1)
+        self.assertFalse(result['missing'] or result['issues'] or result['unverified_references'])
+
+    def test_raw_nul_is_rejected_before_trimming(self):
+        for url in ('\x00file.html', 'file.html\x00'):
+            with self.subTest(url=url):
+                result = check.analyze(document(f'<a href="{url}">bad</a>'),
+                                       'reikai/index.html', lambda p: self.fail(p))
+                self.assertEqual(result['issues'][0]['kind'], 'unverified_url_encoding')
+                self.assertEqual(len(result['unverified_references']), 1)
+
     def test_declared_utf8_and_cp932_decode_strictly(self):
         self.assertEqual(check.decode_document(document('観察会'))[1], 'utf-8')
         cp = document('観察会').decode().replace('UTF-8', 'Shift_JIS').encode('cp932')
