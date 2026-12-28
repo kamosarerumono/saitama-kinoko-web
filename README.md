@@ -7,6 +7,22 @@
 
 **Astroはいったん退役**: 本人の新方針により、整備対象をさくらの現行HTML、保存正本をGitとする。通常npm入口 `dev/build/preview/astro` は外し、旧案のソース・写真・依存/lockfile・設定・branch/PR履歴は可逆に保持する。外部hosting/DNS・認証・security・料金は変更しておらず、接続状態は未確認。Git配布rootはまだ全現行HTML/依存を揃えていない。
 
+## 初回確認と変更後の検査（この README が正本）
+
+現行 HTML の検査には Python 3.10 以上の標準ライブラリと Git 2.48 以上を使う。npm・認証・本番接続は不要。
+通常の Git 作業ツリーのルートで次を実行する。変更をコミットした後に差分を調べる場合は、
+`HEAD` の代わりに変更前のローカルコミットを指定する。
+
+```sh
+git --version
+python -B scripts/check_legacy_html.py --baseline HEAD
+python -B -m unittest discover -s tests -p "test_legacy_html*.py"
+```
+
+対象は既存Gitの年次一覧2件と川越見本だけで、変更を書き込まない。既知のGit配布参照不足と新規回帰、限定構文診断と別実行のSGML規格検証を分ける。未対応のBASE、ディレクトリの既定ページ、`%2F` を含むローカルパスは未検証として数える。不正なパーセント表記・不正なUTF-8・NULを含むパスは検査エラーになる。終了コード0でも規格/全参照/配布/表示の受入完了ではない。[外部7指摘への修正と現行HTMLの版別hash](docs/plans/legacy-checker-review-20261024.json)を参照。
+
+本番置換は、整理・HTML構文/参照・実表示・復元/rollbackの検証完了後という条件付き。全削除先行はせず、正確な対象と手順を確認するまで本番操作・master更新を行わない。
+
 ## 保存する旧リニューアル案
 
 1984年設立・会員約64名の「埼玉きのこ研究会」の公式サイトを、2000年開設の静的HTMLサイトからモダンなAstroベースのサイトにリニューアルするプロジェクト。
@@ -38,7 +54,3 @@
 現行URLに対応する静的HTMLをGitで管理する。保存物の内容一致だけで配布rootの完成や公開可能性とは扱わず、参照先・構文・実表示・復元/rollbackを別に確認する。[今回の整理・検証と未達](docs/plans/legacy-html-cleanup-20261023.json)を参照。
 
 Astroの開発・build・preview用npm scriptsは退役済みで、通常手順として実行しない。旧案の復元参照はmasterの基準commit `dd4b4bba6dbc44299577292b848f26e58288cecc` とする。この版にpackage/lockfile・src/・Astro/TS設定があり、現在保持中のソース/lockfile/設定と同一である。PRだけの中間commitの取得を復元の前提にしない。新規cloneの実行はしていない。依存追加・再install・build・旧案のhosting再開は今回行わない。
-
-通常のローカル診断は正規worktreeのrootで `python scripts/check_legacy_html.py --baseline HEAD` を使う。Python 3.10以上とGit 2.48以上が必要。Git旧版ではHTML読取り前に要件を示して停止し、lazy fetch禁止を外した再試行はしない。対象は既存Gitの年次一覧2件と川越見本だけで、変更を書き込まない。既知のGit配布参照不足と新規回帰、限定構文診断と別実行のSGML規格検証を分ける。未対応のBASE等の参照意味はUNVERIFIEDとし、終了コード0でも規格/全参照/配布/表示の受入完了ではない。[外部7指摘への修正と現行HTMLの版別hash](docs/plans/legacy-checker-review-20261024.json)を参照。
-
-本番置換は、整理・HTML構文/参照・実表示・復元/rollbackの検証完了後という条件付き。全削除先行はせず、正確な対象と手順を確認するまで本番操作・master更新を行わない。

@@ -221,6 +221,10 @@ class Diagnostics(HTMLParser):
                 if value is None:
                     self.unverified_references.append({'kind': kind, 'reason': 'valueless URI attribute'})
                     continue
+                if '\x00' in value:
+                    self.issue('unverified_url_encoding', kind)
+                    self.unverified_references.append({'kind': kind, 'reason': 'NUL in URL'})
+                    continue
                 # URL schemes are inspected only; they are never executed/fetched.
                 normalized = value.strip(''.join(chr(i) for i in range(33)))
                 normalized = normalized.translate(str.maketrans('', '', '\t\r\n'))
@@ -286,13 +290,27 @@ def analyze(data: bytes, logical_path: str, available: set[str] | Callable[[str]
         if not u.path:
             continue  # fragment-only checks are not part of this entry
         try:
+            if re.search(r'%(?![0-9a-fA-F]{2})', u.path):
+                raise ValueError('Malformed percent escape')
             path = unquote(u.path, errors='strict')
-        except UnicodeDecodeError:
+            if '\x00' in path:
+                raise ValueError('NUL in path')
+        except ValueError:
+            parsed.unverified_references.append({'kind': kind, 'reason': 'invalid local path encoding'})
             parsed.issue('unverified_url_encoding', value)
             continue
+        # Decoding a separator or dropping a directory suffix can make an
+        # unrelated regular file look like a verified URL target.
+        if re.search(r'%2[fF]', u.path):
+            parsed.unverified_references.append({'kind': kind, 'reason': 'encoded path separator'})
+            continue
+        directory = posixpath.basename(path) in {'', '.', '..'}
         path = posixpath.normpath(posixpath.join(posixpath.dirname(logical_path), path)) if not path.startswith('/') else posixpath.normpath(path.lstrip('/'))
         if path == '..' or path.startswith('../') or '\\' in path:
             parsed.issue('reference_escapes_site_root', value)
+            continue
+        if directory:
+            parsed.unverified_references.append({'kind': kind, 'reason': 'directory index not checked'})
             continue
         local_count += 1
         git_path = 'public/' + path
